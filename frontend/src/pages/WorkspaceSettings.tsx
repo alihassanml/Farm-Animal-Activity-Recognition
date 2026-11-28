@@ -26,7 +26,7 @@ export default function WorkspaceSettings() {
   const summary = useAsync(() => dashboardApi.summary(workspace.id), [workspace.id])
   return (
     <div>
-      <PageHeader title="Workspace settings" description={`Name, members and invites for ${workspace.name}.`} />
+      <PageHeader title="Workspace settings" />
       <div className="flex flex-col gap-6">
       {summary.data && <SetupChecklist key={workspace.id} data={summary.data} />}
       <div className={`grid gap-6 ${isAdmin ? 'xl:grid-cols-2' : ''}`}>
@@ -117,7 +117,7 @@ function Members() {
 
   return (
     <Card>
-      <CardHeader title="Members" description="Admins manage members, cameras, animals and alert rules. Members can view everything, run analyses and acknowledge alerts." />
+      <CardHeader title="Members" />
       {actionError && (
         <div className="px-6 pt-4">
           <Notice>{actionError}</Notice>
@@ -298,7 +298,7 @@ function InviteForm({ onCreated }: { onCreated: () => void }) {
 
   return (
     <Card className="h-full">
-      <CardHeader title="Invite people" description="Create an invite link and send it yourself. Links expire after 7 days and only work for the email you enter." />
+      <CardHeader title="Invite people" description="Links expire in 7 days." />
       <CardBody className="flex flex-col gap-4">
         <form onSubmit={submit} className="grid items-end gap-4 sm:grid-cols-[minmax(0,1fr)_auto_auto]">
           <Input label="Email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="name@example.com" />
@@ -307,13 +307,13 @@ function InviteForm({ onCreated }: { onCreated: () => void }) {
             <option value="admin">Admin</option>
           </Select>
           <Button type="submit" loading={busy} disabled={!email}>
-            Create invite link
+            Create link
           </Button>
         </form>
         {error && <Notice>{error}</Notice>}
         {created && (
           <div className="rounded-sm border border-line bg-surface-alt p-4">
-            <p className="text-sm font-medium">Invite link for {created.email}</p>
+            <p className="text-sm font-medium">{created.email}</p>
             <div className="mt-2 flex flex-wrap items-center gap-2">
               <code className="numeric min-w-0 flex-1 truncate rounded-sm border border-line bg-surface px-3 py-2 text-xs">{inviteLink(created.token)}</code>
               <CopyButton text={inviteLink(created.token)} />

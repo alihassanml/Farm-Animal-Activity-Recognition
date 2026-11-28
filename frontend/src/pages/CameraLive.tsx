@@ -67,7 +67,6 @@ export default function CameraLive() {
         <EmptyState
           icon={VideoOff}
           title="Camera not found"
-          description="It may have been deleted, or you no longer have access to it."
           action={<ButtonLink to={path('cameras')} size="sm">Back to cameras</ButtonLink>}
         />
       </Card>
@@ -128,7 +127,7 @@ export default function CameraLive() {
 
       <div className="grid gap-6 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <Card className="min-w-0 self-start">
-          <CardHeader title="Live view" description="Every cow is boxed with its number and behaviour. A cow keeps its number while it stays in view." />
+          <CardHeader title="Live view" />
           <CardBody className="flex flex-col gap-4">
             <div className={`relative overflow-hidden rounded-sm bg-ink ${live.active ? '' : 'hidden'}`}>
               <canvas
@@ -145,7 +144,6 @@ export default function CameraLive() {
               <EmptyState
                 icon={VideoOff}
                 title="Monitoring is off"
-                description="Start monitoring to watch the camera with every cow labelled."
                 action={
                   <Button icon={<Play className="size-3.5" aria-hidden />} loading={busy} onClick={() => toggle(true)}>
                     Start monitoring
@@ -182,14 +180,14 @@ function ConnectionNotice({ connection }: { connection: LiveConnection }) {
   if (connection === 'logged-out')
     return (
       <Notice>
-        Your session has expired. <Link to="/login" className="font-medium underline">Log in again</Link> to keep watching.
+        Session expired. <Link to="/login" className="font-medium underline">Log in again</Link>
       </Notice>
     )
   if (connection === 'reconnecting')
     return (
       <Notice tone="warning">
         <span className="inline-flex items-center gap-2">
-          <WifiOff className="size-4" aria-hidden /> Lost the connection to the server. Reconnecting automatically.
+          <WifiOff className="size-4" aria-hidden /> Connection lost. Reconnecting…
         </span>
       </Notice>
     )
@@ -202,9 +200,9 @@ function VideoOverlay({ live, hasFrame }: { live: LiveStatus; hasFrame: boolean 
   if (live.status === 'error') {
     message = live.last_error ?? 'The camera can’t be read.'
   } else if (live.status === 'connecting') {
-    message = 'Connecting to the camera'
+    message = 'Connecting'
   } else if (!hasFrame) {
-    message = 'Starting the live view'
+    message = 'Starting'
   }
   if (!message) return null
   return (
@@ -221,11 +219,11 @@ function StreamFooter({ live }: { live: LiveStatus }) {
       <p className="text-muted">
         {running ? (
           <>
-            Video <span className="font-medium text-ink numeric">{Math.round(live.stream_fps)}</span> fps, boxes updated{' '}
-            <span className="font-medium text-ink numeric">{Math.round(live.detect_fps)}</span> times a second
+            <span className="font-medium text-ink numeric">{Math.round(live.stream_fps)}</span> fps · detect{' '}
+            <span className="font-medium text-ink numeric">{Math.round(live.detect_fps)}</span>/s
           </>
         ) : (
-          'Waiting for video'
+          'Waiting…'
         )}
       </p>
       <ul className="flex flex-wrap gap-x-4 gap-y-2" aria-label="Box colours">
@@ -243,10 +241,9 @@ function InView({ live }: { live: LiveStatus }) {
   const cows = live.active && live.status === 'running' ? live.in_view : []
   return (
     <Card>
-      <CardHeader title="In view now" description="Cows the model sees at this moment" />
+      <CardHeader title="In view now" />
       <CardBody>
         <p className="numeric text-metric text-ink">{cows.length}</p>
-        <p className="mt-2 text-sm text-muted">{cows.length === 1 ? 'cow' : 'cows'} in view</p>
       </CardBody>
       {cows.length > 0 && (
         <ul className="border-t border-line">
@@ -273,7 +270,7 @@ function SessionCard({ session, activityLink }: { session: LiveSession; activity
     .sort((x, y) => y.n - x.n)
   return (
     <Card>
-      <CardHeader title="This session" description={`Monitoring for ${formatDuration(secondsSince(session.started_at))}`} />
+      <CardHeader title="This session" description={formatDuration(secondsSince(session.started_at))} />
       <CardBody className="flex flex-col gap-4">
         <dl className="grid grid-cols-2 gap-4">
           <div>
@@ -281,7 +278,7 @@ function SessionCard({ session, activityLink }: { session: LiveSession; activity
             <dd className="numeric mt-1 text-h3 font-medium">{formatNumber(session.cows_tracked)}</dd>
           </div>
           <div>
-            <dt className="text-sm text-muted">Detections saved</dt>
+            <dt className="text-sm text-muted">Detections</dt>
             <dd className="numeric mt-1 text-h3 font-medium">{formatNumber(session.detections)}</dd>
           </div>
         </dl>
@@ -303,7 +300,7 @@ function SessionCard({ session, activityLink }: { session: LiveSession; activity
         )}
         {activityLink && (
           <Link to={activityLink} className="link text-sm">
-            See every detection in the activity log
+            View detections
           </Link>
         )}
       </CardBody>

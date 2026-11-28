@@ -32,7 +32,7 @@ export function AppLayout() {
     if (workspace) setLastWorkspace(workspace.id)
   }, [workspace])
 
-  if (!value) return <NotFound message="This workspace doesn’t exist or you’re not a member of it." />
+  if (!value) return <NotFound message="Workspace not found." />
 
   return (
     <WorkspaceContext.Provider value={value}>

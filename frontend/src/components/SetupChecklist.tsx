@@ -13,9 +13,9 @@ export function SetupChecklist({ data }: { data: DashboardSummary }) {
   const [dismissed, setDismissed] = useState(() => getFlag(key))
 
   const steps = [
-    { done: data.analyses_total > 0, title: 'Analyze your first image or video', text: 'See how the model labels each cow.', to: path('analyze'), cta: 'Analyze' },
-    { done: data.cameras_total > 0, title: 'Add a camera', text: 'Monitor the barn around the clock.', to: isAdmin ? path('cameras') : null, cta: 'Add camera' },
-    { done: data.members_total > 1, title: 'Invite your team', text: 'Share alerts with farm staff and your vet.', to: isAdmin ? '#invite' : null, cta: 'Invite' },
+    { done: data.analyses_total > 0, title: 'Analyze a file', to: path('analyze'), cta: 'Analyze' },
+    { done: data.cameras_total > 0, title: 'Add a camera', to: isAdmin ? path('cameras') : null, cta: 'Add camera' },
+    { done: data.members_total > 1, title: 'Invite your team', to: isAdmin ? '#invite' : null, cta: 'Invite' },
   ]
   const doneCount = steps.filter((s) => s.done).length
   if (dismissed || doneCount === steps.length) return null
@@ -26,7 +26,7 @@ export function SetupChecklist({ data }: { data: DashboardSummary }) {
     <Card>
       <div className="flex items-start justify-between gap-4 px-6 pt-6">
         <div>
-          <h2 className="text-base font-semibold">Get your workspace ready</h2>
+          <h2 className="text-base font-semibold">Get started</h2>
           <p className="mt-1 text-sm text-secondary">
             <span className="numeric">
               {doneCount} of {steps.length}
@@ -60,7 +60,6 @@ export function SetupChecklist({ data }: { data: DashboardSummary }) {
             </span>
             <div className="min-w-0">
               <p className={`text-sm font-medium ${s.done ? 'text-muted line-through' : 'text-ink'}`}>{s.title}</p>
-              <p className="mt-1 text-sm text-secondary">{s.text}</p>
               {!s.done &&
                 s.to &&
                 (s.to.startsWith('#') ? (

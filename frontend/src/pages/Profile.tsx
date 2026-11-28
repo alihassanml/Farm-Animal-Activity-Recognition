@@ -12,7 +12,7 @@ type Msg = { tone: 'success' | 'danger'; text: string } | null
 export default function Profile() {
   return (
     <div>
-      <PageHeader title="Profile" description="Your name and password. These apply to every workspace you belong to." />
+      <PageHeader title="Profile" />
       <div className="grid items-start gap-6 xl:grid-cols-2">
         <Details />
         <Password />
@@ -48,7 +48,7 @@ function Details() {
         <form onSubmit={submit} className="flex flex-col gap-4">
           {msg && <Notice tone={msg.tone}>{msg.text}</Notice>}
           <Input label="Name" required maxLength={120} autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} />
-          <Input label="Email" value={me?.user.email ?? ''} disabled hint="Your email can’t be changed." />
+          <Input label="Email" value={me?.user.email ?? ''} disabled />
           <div>
             <Button type="submit" loading={busy} disabled={!name.trim() || name.trim() === me?.user.name}>
               Save

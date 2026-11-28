@@ -19,7 +19,7 @@ import { formatDateTime, formatRelative } from '../lib/format'
 export default function Alerts() {
   return (
     <div>
-      <PageHeader title="Alerts" description="Raised when a rule is triggered on a monitored camera. Acknowledge an alert once someone has checked on the herd." />
+      <PageHeader title="Alerts" />
       <div className="flex flex-col gap-6">
         <AlertList />
         <RuleSettings />
@@ -79,7 +79,6 @@ function AlertList() {
         <EmptyState
           icon={Bell}
           title={tab === 'open' ? 'No open alerts' : 'No acknowledged alerts'}
-          description={tab === 'open' ? 'Everything looks normal. New alerts appear here when a rule is triggered.' : undefined}
         />
       ) : (
         <Table label={tab === 'open' ? 'Open alerts' : 'Acknowledged alerts'}>
@@ -155,7 +154,6 @@ function RuleSettings() {
     <Card>
       <CardHeader
         title="Alert rules"
-        description="Checked every minute for each camera that is being monitored. Rules look at the whole herd in view, not individual cows."
         actions={
           isAdmin && (
             <Button size="sm" icon={<Plus className="size-4" aria-hidden />} onClick={() => setAdding(true)}>
@@ -174,7 +172,7 @@ function RuleSettings() {
       ) : !data ? (
         <ErrorState message={error ?? ''} onRetry={reload} />
       ) : data.length === 0 ? (
-        <EmptyState title="No rules" description={isAdmin ? 'Add a rule to get alerts.' : 'A workspace admin can add rules.'} />
+        <EmptyState title="No rules" />
       ) : (
         <Table label="Alert rules">
           <thead>
@@ -296,7 +294,7 @@ function RuleForm({ rule, onClose, onSaved }: { rule: AlertRule | null; onClose:
             max={100}
             value={threshold}
             onChange={(e) => setThreshold(e.target.value)}
-            hint="Alert when at least this share of cow detections are lying."
+            hint="Share of detections lying"
           />
         )}
         <Input
@@ -306,7 +304,6 @@ function RuleForm({ rule, onClose, onSaved }: { rule: AlertRule | null; onClose:
           step={5}
           value={windowMin}
           onChange={(e) => setWindowMin(e.target.value)}
-          hint={type === 'lying_ratio' ? 'The share is measured over this window.' : 'Alert when no foraging is seen for this long.'}
         />
       </form>
     </Modal>

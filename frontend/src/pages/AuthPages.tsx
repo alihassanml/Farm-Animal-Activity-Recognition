@@ -14,7 +14,6 @@ function AuthShell({ title, subtitle, children, footer }: { title: string; subti
       aside={
         <div>
           <FeedFrame eager={false} />
-          <p className="mt-4 text-xs text-muted">Every cow detected, numbered and labelled, straight from the barn camera.</p>
         </div>
       }
     >
@@ -53,7 +52,6 @@ export function Login() {
   return (
     <AuthShell
       title="Welcome back"
-      subtitle="Log in to see how your herd is doing."
       footer={
         <>
           New here?{' '}
@@ -111,7 +109,6 @@ export function Signup() {
   return (
     <AuthShell
       title="Create your account"
-      subtitle="Set up a workspace for your farm in a minute."
       footer={
         <>
           Already have an account?{' '}

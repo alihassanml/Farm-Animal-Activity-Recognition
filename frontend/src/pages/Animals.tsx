@@ -34,7 +34,6 @@ export default function Animals() {
     <div>
       <PageHeader
         title="Animals"
-        description="A simple register of your animals. Records are kept by hand; cows are not identified individually from video."
         actions={
           isAdmin && (
             <Button icon={<Plus className="size-4" aria-hidden />} onClick={() => setEditing('new')}>
@@ -70,11 +69,10 @@ export default function Animals() {
           <EmptyState
             icon={PawPrint}
             title="No animals registered"
-            description={isAdmin ? 'Add your animals to keep their details in one place.' : 'A workspace admin can add animals.'}
             action={isAdmin && <Button onClick={() => setEditing('new')}>Add animal</Button>}
           />
         ) : rows.length === 0 ? (
-          <EmptyState title="No matches" description="No animal matches your search." />
+          <EmptyState title="No matches" />
         ) : (
           <Table label="Animals">
             <thead>

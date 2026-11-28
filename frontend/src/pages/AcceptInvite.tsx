@@ -44,8 +44,7 @@ export default function AcceptInvite() {
         <>
           <h1 className="text-h3">Invite {inv.status}</h1>
           <p className="mt-2 text-secondary">
-            This invite to <strong className="text-ink">{inv.workspace_name}</strong> can no longer be used. Ask a workspace admin for a new
-            link.
+            Ask an admin of <strong className="text-ink">{inv.workspace_name}</strong> for a new link.
           </p>
           <ButtonLink to="/app" variant="secondary" className="mt-8">
             Go to the app
@@ -57,7 +56,7 @@ export default function AcceptInvite() {
         <>
           <h1 className="text-h3">Join {inv.workspace_name}</h1>
           <p className="mt-2 text-secondary">
-            You’ve been invited to join as {roleText}. The invite is for <strong className="text-ink">{inv.email}</strong>.
+            As {roleText}, for <strong className="text-ink">{inv.email}</strong>.
           </p>
           <div className="mt-8 flex flex-col gap-3">
             {error && <Notice>{error}</Notice>}
@@ -71,7 +70,7 @@ export default function AcceptInvite() {
             ) : me.user.email !== inv.email ? (
               <>
                 <Notice tone="warning">
-                  You’re logged in as {me.user.email}. Log out and use {inv.email} to accept this invite.
+                  This invite is for {inv.email}. Log out first.
                 </Notice>
                 <Button variant="secondary" onClick={() => logout()}>
                   Log out

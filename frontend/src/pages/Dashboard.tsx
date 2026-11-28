@@ -9,7 +9,6 @@ import { Card, CardBody, CardHeader, PageHeader } from '../components/ui/Card'
 import { CompositionBar, ShareBar, Sparkline } from '../components/ui/DataViz'
 import { EmptyState, ErrorState, Loading } from '../components/ui/States'
 import { StatCard } from '../components/ui/StatCard'
-import { useAuth } from '../context/auth'
 import { useWorkspace } from '../context/workspace'
 import { useAsync, useInterval } from '../hooks/useAsync'
 import { BEHAVIOUR_COLOR, BEHAVIOUR_LABEL, BEHAVIOURS } from '../lib/behaviour'
@@ -29,16 +28,10 @@ const TOOLTIP_ITEM = { fontFamily: 'var(--font-mono)', color: 'var(--color-ink)'
 const TOOLTIP_LABEL = { color: 'var(--color-muted)', fontFamily: 'var(--font-mono)', marginBottom: 'var(--space-1)' }
 const LINK = 'inline-flex items-center gap-1 text-sm text-secondary transition-colors duration-150 hover:text-ink'
 
-function greeting() {
-  const h = new Date().getHours()
-  return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'
-}
-
 const pct = (part: number, total: number) => (total > 0 ? Math.round((part / total) * 100) : 0)
 
 export default function Dashboard() {
   const { workspace, path, isAdmin } = useWorkspace()
-  const { me } = useAuth()
   const summary = useAsync(() => dashboardApi.summary(workspace.id), [workspace.id])
   const cameras = useAsync(() => cameraApi.list(workspace.id), [workspace.id])
   useInterval(() => {
@@ -51,7 +44,6 @@ export default function Dashboard() {
   if (!data) return <ErrorState message={summary.error ?? 'Unknown error'} onRetry={summary.reload} />
 
   const totalToday = BEHAVIOURS.reduce((n, b) => n + data.behaviour_counts[b], 0)
-  const firstName = me?.user.name.split(' ')[0] ?? ''
 
   const hourly = completeHours(data).map((t) => BEHAVIOURS.reduce((n, b) => n + t.counts[b], 0))
 
@@ -59,7 +51,6 @@ export default function Dashboard() {
     <div>
       <PageHeader
         title="Dashboard"
-        description={`${greeting()}${firstName ? `, ${firstName}` : ''}. Here’s how the herd at ${workspace.name} is doing today.`}
         actions={
           <>
             <ButtonLink to={path('cameras')} variant="secondary">
@@ -76,13 +67,12 @@ export default function Dashboard() {
 
       <div className="flex flex-col gap-6">
       <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="Cows detected today" value={formatNumber(data.peak_cows_today)} hint="Most cows seen together in one frame">
+        <StatCard label="Peak cows today" value={formatNumber(data.peak_cows_today)}>
           {hourly.some((n) => n > 0) && <Sparkline values={hourly} label="Detections per hour, last 24 hours" />}
         </StatCard>
         <StatCard
           label="Active alerts"
           value={formatNumber(data.active_alerts)}
-          hint={data.active_alerts > 0 ? 'Needs your attention' : 'Everything looks normal'}
           tone={data.active_alerts > 0 ? 'danger' : 'success'}
           to={path('alerts')}
         />
@@ -94,21 +84,19 @@ export default function Dashboard() {
               <span className="text-muted"> / {data.cameras_total}</span>
             </>
           }
-          hint={data.cameras_total === 0 ? 'No cameras added yet' : 'Being monitored right now'}
           tone={data.cameras_online > 0 ? 'success' : 'neutral'}
           to={path('cameras')}
         />
-        <StatCard label="Analyses run today" value={formatNumber(data.analyses_today)} hint="Images, videos and camera sessions" />
+        <StatCard label="Analyses today" value={formatNumber(data.analyses_today)} />
       </div>
 
       <div className="grid gap-6 xl:grid-cols-[3fr_2fr]">
         <Card>
-          <CardHeader title="Today’s herd activity" description={`${formatNumber(totalToday)} camera detections since midnight`} />
+          <CardHeader title="Today’s herd activity" description={`${formatNumber(totalToday)} detections`} />
           <CardBody>
             {totalToday === 0 ? (
               <EmptyState
                 title="No camera activity today"
-                description="Start monitoring a camera to see the herd’s activity here. Results of uploaded images and videos are on the Analyze page."
                 action={
                   <ButtonLink to={path('cameras')} size="sm">
                     Go to cameras
@@ -124,7 +112,7 @@ export default function Dashboard() {
       </div>
 
       <Card>
-        <CardHeader title="Activity over the last 24 hours" description="Detections per completed hour, by behaviour" />
+        <CardHeader title="Last 24 hours" />
         <CardBody>
           <ActivityChart data={data} />
         </CardBody>
@@ -141,7 +129,7 @@ export default function Dashboard() {
             }
           />
           {data.recent_alerts.length === 0 ? (
-            <EmptyState icon={Bell} title="No alerts yet" description="Alerts appear here when a rule is triggered on a monitored camera." />
+            <EmptyState icon={Bell} title="No alerts" />
           ) : (
             <ul className="border-t border-line">
               {data.recent_alerts.map((a) => (
@@ -166,7 +154,6 @@ export default function Dashboard() {
             <EmptyState
               icon={Video}
               title="No cameras yet"
-              description="Connect a webcam or CCTV camera to monitor the herd continuously."
               action={
                 isAdmin && (
                   <ButtonLink to={path('cameras')} size="sm">
@@ -227,15 +214,15 @@ function BehaviourBreakdown({ data, total }: { data: DashboardSummary; total: nu
 function HerdSignals({ data, total }: { data: DashboardSummary; total: number }) {
   const c = data.behaviour_counts
   const shares = [
-    { label: 'Lying', b: 'lying' as const, value: pct(c.lying, total), note: 'of detections today' },
-    { label: 'Eating', b: 'foraging' as const, value: pct(c.foraging, total), note: 'of detections today' },
+    { label: 'Lying', b: 'lying' as const, value: pct(c.lying, total) },
+    { label: 'Foraging', b: 'foraging' as const, value: pct(c.foraging, total) },
   ]
   const lastSeen = [
-    { label: 'Last eating seen', at: data.last_seen.foraging },
+    { label: 'Last foraging', at: data.last_seen.foraging },
   ]
   return (
     <Card>
-      <CardHeader title="Herd signals" description="Quick health indicators from today’s detections" />
+      <CardHeader title="Herd signals" />
       <CardBody className="flex flex-col gap-6">
         {shares.map((s) => (
           <div key={s.label}>
@@ -244,9 +231,7 @@ function HerdSignals({ data, total }: { data: DashboardSummary; total: number })
                 <Swatch behaviour={s.b} />
                 {s.label}
               </p>
-              <p className="text-sm text-muted">
-                <span className="numeric text-base text-ink">{s.value}%</span> {s.note}
-              </p>
+              <p className="numeric text-base text-ink">{s.value}%</p>
             </div>
             <div className="mt-3 flex">
               <ShareBar behaviour={s.b} percent={s.value} />
@@ -278,7 +263,7 @@ function ActivityChart({ data }: { data: DashboardSummary }) {
   const buckets = completeHours(data)
   const rows = buckets.map((t) => ({ time: formatHour(t.time), ...t.counts }))
   const hasData = buckets.some((t) => BEHAVIOURS.some((b) => t.counts[b] > 0))
-  if (!hasData) return <EmptyState title="No activity in the last 24 hours" description="The chart fills in while cameras are being monitored." />
+  if (!hasData) return <EmptyState title="No activity in the last 24 hours" />
   return (
     <div>
       <ul className="mb-6 flex flex-wrap gap-x-6 gap-y-2" aria-hidden>

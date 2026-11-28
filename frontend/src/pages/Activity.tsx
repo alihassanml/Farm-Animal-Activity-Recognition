@@ -76,7 +76,7 @@ export default function Activity() {
 
   return (
     <div>
-      <PageHeader title="Activity logs" description="Every detection from uploads and monitored cameras. Filter by time, camera or behaviour, and export what you see as CSV." />
+      <PageHeader title="Activity logs" />
       <div className="flex flex-col gap-6">
       <Card>
         <CardBody className="pt-6">
@@ -110,7 +110,8 @@ export default function Activity() {
           </form>
           {applied.analysis && (
             <p className="mt-3 text-sm text-muted">
-              Showing detections {applied.cow && `of cow #${applied.cow} `}from analysis #{applied.analysis} only.{' '}
+              Analysis #{applied.analysis}
+              {applied.cow && `, cow #${applied.cow}`} ·{' '}
               <button
                 type="button"
                 className="link"
@@ -155,7 +156,6 @@ export default function Activity() {
           <EmptyState
             icon={ListChecks}
             title={hasFilters ? 'No detections match these filters' : 'No activity logged yet'}
-            description={hasFilters ? 'Try a wider time range or clear the filters.' : 'Detections from uploads and cameras are listed here.'}
           />
         ) : (
           <>

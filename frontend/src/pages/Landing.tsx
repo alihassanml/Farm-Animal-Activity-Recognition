@@ -177,8 +177,7 @@ function Hero() {
           </Reveal>
           <Reveal delay={0.12}>
             <p className="mt-6 max-w-prose text-lg text-secondary">
-              {BRAND} connects to your barn cameras, recognises what each cow is doing, and alerts your team when eating
-              or resting patterns change.
+              See what every cow is doing and get alerted when eating or resting changes.
             </p>
           </Reveal>
           <Reveal delay={0.18}>
@@ -221,15 +220,15 @@ function BuiltWith() {
 const PROBLEMS = [
   {
     title: 'Health signs get missed',
-    text: 'A cow that eats less or lies down far more than usual is often getting sick or lame. Between walk-throughs, nobody sees it.',
+    text: 'Less eating or more lying often means illness, and nobody sees it between walk-throughs.',
   },
   {
     title: 'Counting is still done by hand',
-    text: 'Headcounts happen pen by pen, several times a day, and are out of date the moment the herd moves.',
+    text: 'Pen-by-pen headcounts are out of date as soon as the herd moves.',
   },
   {
     title: 'Every check costs labour',
-    text: 'Night walks, feed-lane checks and trough checks add up to hours a day that a small team does not have.',
+    text: 'Night walks and trough checks take hours a small team does not have.',
   },
 ]
 
@@ -237,9 +236,7 @@ function Problem() {
   return (
     <section aria-labelledby="problem-title" className="section-y">
       <div className="container-site grid gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-16">
-        <SectionIntro id="problem-title" eyebrow="The problem" title="Most health problems show up in behaviour first">
-          The signs are there in the barn every day. The hard part is having someone watching at the right moment.
-        </SectionIntro>
+        <SectionIntro id="problem-title" eyebrow="The problem" title="Most health problems show up in behaviour first" />
         <Stagger as="ul" className="border-t border-line">
           {PROBLEMS.map((p) => (
             <StaggerItem as="li" key={p.title} className="grid gap-2 border-b border-line py-6 sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] sm:gap-8">
@@ -258,17 +255,17 @@ function Problem() {
 const STEPS = [
   {
     title: 'Cameras installed',
-    text: 'Use the IP cameras already in your barn, or add new ones. Any RTSP or HTTP stream, a USB webcam, or a recorded video.',
+    text: 'Use your existing IP cameras, a USB webcam or a recorded video.',
     detail: 'RTSP · HTTP · USB · MP4',
   },
   {
     title: 'YOLO detects in real time',
-    text: 'A YOLO11 model trained on real barn footage finds every cow, gives it a number while it stays in view, and labels what it is doing.',
+    text: 'A YOLO11 model finds, numbers and labels every cow.',
     detail: '3 behaviours, YOLO11s model',
   },
   {
     title: 'Alerts and insights',
-    text: 'The dashboard shows the day’s activity, and your team is alerted when the herd lies too much or stops eating.',
+    text: 'Your team is alerted when the herd lies too much or stops eating.',
     detail: 'Rules checked every 60 s',
   },
 ]
@@ -299,16 +296,14 @@ function Features() {
   return (
     <section id="features" aria-labelledby="features-title" className="section-y scroll-mt-16 border-t border-line bg-surface-alt">
       <div className="container-site">
-        <SectionIntro id="features-title" eyebrow="Features" title="Everything the farm team needs to watch, in one place">
-          Built for the people who run the barn: clear numbers, few alerts, and nothing to configure that you do not need.
-        </SectionIntro>
+        <SectionIntro id="features-title" eyebrow="Features" title="Everything the farm team needs to watch, in one place" />
 
         <Stagger className="mt-16 grid gap-6 lg:grid-cols-12">
           <FeatureBlock
             fill
             className="lg:col-span-7 lg:row-span-2"
             title="Behaviour tracking"
-            text="Standing, lying and eating, for every cow in view, around the clock. See how the herd spent the last 24 hours at a glance."
+            text="Standing, lying and eating for every cow, around the clock."
           >
             <UiPanel className="flex h-full flex-col p-6">
               <div className="flex items-baseline justify-between gap-4">
@@ -329,7 +324,7 @@ function Features() {
           <FeatureBlock
             className="lg:col-span-5"
             title="Automatic headcount"
-            text="Every camera counts the cows it sees, continuously. No clipboards."
+            text="Every camera counts its cows continuously."
           >
             <UiPanel>
               {[
@@ -351,7 +346,7 @@ function Features() {
           <FeatureBlock
             className="lg:col-span-5"
             title="Health and lameness signs"
-            text="Too much lying and too little eating are early signs of illness or lameness. Both are tracked for the whole herd."
+            text="Too much lying and too little eating, tracked herd-wide."
           >
             <UiPanel className="flex flex-col gap-4 p-4">
               <div>
@@ -377,7 +372,7 @@ function Features() {
           <FeatureBlock
             className="lg:col-span-5"
             title="Feeding and water monitoring"
-            text="Know when each feeding area and trough last saw activity, without walking over to check."
+            text="See when each feeding area last saw activity."
           >
             <UiPanel>
               {[
@@ -395,7 +390,7 @@ function Features() {
           <FeatureBlock
             className="lg:col-span-7"
             title="Real-time alerts"
-            text="Rules run per camera and only trigger after enough data is collected, so one wrong detection never raises an alarm. Set the limits for your farm."
+            text="Per-camera rules with limits you set. One wrong detection never raises an alarm."
           >
             <UiPanel>
               {[
@@ -525,15 +520,13 @@ function Metrics() {
   return (
     <section id="metrics" aria-labelledby="metrics-title" className="section-y scroll-mt-16 border-t border-line">
       <div className="container-site">
-        <SectionIntro id="metrics-title" eyebrow="Performance" title="Measured, not promised">
-          Results on test videos the model never saw during training, and from running it on ordinary hardware.
-        </SectionIntro>
+        <SectionIntro id="metrics-title" eyebrow="Performance" title="Measured, not promised" />
 
         <Stagger className="mt-16 grid border-t border-line md:grid-cols-3">
           <Metric
             value="0.76"
             label="Detection accuracy (mAP50)"
-            note="Standing, lying, eating and drinking (old 4-class model), on the CBVD-5 test videos. Lying improved from 0.47 to 0.88."
+            note="CBVD-5 test videos. Lying: 0.47 → 0.88."
           >
             <ul className="flex flex-col gap-2 text-xs" aria-label="mAP50 on each test set">
               {MAP50.map((m) => (
@@ -562,7 +555,7 @@ function Metrics() {
           <Metric
             value={`${CPU_FPS} fps`}
             label="On an ordinary laptop CPU"
-            note="Monitoring stores 1 frame a second per camera, so a CPU is enough for one camera. Use a GPU for more."
+            note="Enough for one camera. Use a GPU for more."
           >
             <div className="flex flex-col gap-3 text-xs">
               <CapacityBar label="Model speed on CPU" value={CPU_FPS} max={CPU_FPS} scale="green" />
@@ -570,7 +563,7 @@ function Metrics() {
             </div>
           </Metric>
 
-          <Metric value="60 s" label="Alert rules re-checked" note="Each rule needs enough data first, so one wrong detection never raises an alarm.">
+          <Metric value="60 s" label="Alert rules re-checked" note="Rules wait for enough data before alerting.">
             <div className="relative h-16" aria-hidden>
               <span className="absolute inset-x-0 top-1/2 h-px bg-line" />
               {Array.from({ length: 10 }, (_, i) => (
@@ -591,10 +584,8 @@ function Metrics() {
           <div className="mt-12 max-w-prose border-t border-line pt-6 text-sm">
             <p className="font-medium text-ink">Known limits</p>
             <ul className="mt-2 flex flex-col gap-1 text-secondary">
-              <li>The model recognises standing, lying and foraging only. Drinking is not detected.</li>
-              <li>On a laptop CPU the model runs at about 2.9 frames a second.</li>
-              <li>Cow numbers last for one session only. They cannot follow a named cow across days.</li>
-              <li>Rumination is not detected yet. It is planned as future work.</li>
+              <li>Detects standing, lying and foraging only (no drinking or rumination yet).</li>
+              <li>Cow numbers last one session; named cows aren’t followed across days.</li>
             </ul>
           </div>
         </Reveal>
@@ -660,7 +651,7 @@ function FinalCta() {
         <h2 id="cta-title" className="max-w-prose text-h2">
           See it running on your own barn footage
         </h2>
-        <p className="mt-6 max-w-prose text-lg text-secondary">We set it up with one of your cameras, and you decide from there.</p>
+        <p className="mt-6 max-w-prose text-lg text-secondary">We set it up on one of your cameras.</p>
         <Link to={DEMO_URL} className={buttonClass('primary', 'md', 'mt-8')}>
           Book a demo
           <ArrowRight className="size-4" aria-hidden />
@@ -680,7 +671,7 @@ function Footer() {
       <div className="container-site grid gap-12 py-16 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1fr]">
         <div>
           <Logo />
-          <p className="mt-4 max-w-narrow text-sm text-muted">Real-time herd monitoring for dairy farms, from the cameras in your barn.</p>
+          <p className="mt-4 max-w-narrow text-sm text-muted">Real-time herd monitoring for dairy farms.</p>
         </div>
         <nav aria-label="Product" className={col}>
           <p className="text-xs text-ink">Product</p>

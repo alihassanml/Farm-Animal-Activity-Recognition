@@ -48,8 +48,8 @@ export default function Onboarding() {
           title={first ? `Welcome, ${me?.user.name.split(' ')[0] ?? ''}` : 'New workspace'}
           subtitle={
             first
-              ? 'Create a workspace for your farm. You’ll be its admin and can invite your team later.'
-              : 'Create another workspace, for example for a second farm or barn.'
+              ? 'Create a workspace for your farm.'
+              : 'For another farm or barn.'
           }
         />
         <form onSubmit={submit} className="flex flex-col gap-4">
@@ -68,7 +68,7 @@ export default function Onboarding() {
         </form>
         {first && (
           <p className="mt-8 text-sm text-secondary">
-            Were you invited to a team? Open the invite link you received instead.
+            Invited? Open your invite link instead.
           </p>
         )}
       </div>

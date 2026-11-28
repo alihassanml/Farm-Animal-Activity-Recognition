@@ -65,7 +65,7 @@ export default function Analyze() {
 
   return (
     <div>
-      <PageHeader title="Analyze" description="Upload an image or a video from the barn. Each cow is detected and labelled with its behaviour." />
+      <PageHeader title="Analyze" />
       <ModelStatus />
 
       <div className="grid gap-6 xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
@@ -98,7 +98,7 @@ export default function Analyze() {
                     ? `${(file.size / 1024 / 1024).toFixed(1)} MB`
                     : mode === 'image'
                       ? 'JPG, PNG, BMP or WebP'
-                      : 'MP4, AVI, MOV, MKV or WebM. Processed in the background at 1 frame per second.'}
+                      : 'MP4, AVI, MOV, MKV or WebM'}
                 </span>
                 <input
                   id="upload-file"
@@ -120,13 +120,13 @@ export default function Analyze() {
       </div>
 
       <Card className="mt-6">
-        <CardHeader title="Recent analyses" description="Your workspace’s latest image and video uploads." />
+        <CardHeader title="Recent analyses" />
         {recent.loading ? (
           <Loading />
         ) : !recent.data ? (
           <ErrorState message={recent.error ?? ''} onRetry={recent.reload} />
         ) : history.length === 0 ? (
-          <EmptyState title="Nothing analyzed yet" description="Your uploads will be listed here." />
+          <EmptyState title="Nothing analyzed yet" />
         ) : (
           <Table label="Recent analyses">
             <thead>
@@ -184,7 +184,7 @@ function ResultPanel({
   if (!selected)
     return (
       <Card>
-        <EmptyState title="No result yet" description="Upload a file to see detections here, or pick one from Recent analyses." />
+        <EmptyState title="No result yet" description="Upload a file to see detections." />
       </Card>
     )
   if (loading) return <Card><Loading /></Card>
@@ -199,7 +199,7 @@ function ResultPanel({
     <Card className="min-w-0">
       <CardHeader
         title={detail.original_name ?? `Analysis #${detail.id}`}
-        description={`${detail.type === 'image' ? 'Image' : 'Video'} uploaded ${formatDateTime(detail.created_at)}`}
+        description={formatDateTime(detail.created_at)}
         actions={<StatusBadge status={detail.status} />}
       />
       <CardBody className="flex flex-col gap-6">
@@ -232,7 +232,7 @@ function ResultPanel({
                 ? 'No cows were detected.'
                 : detail.type === 'image'
                   ? `${plural(detail.detection_count, 'cow')} detected.`
-                  : `${plural(detail.cow_count, 'cow')} tracked, ${plural(detail.detection_count, 'detection')} across sampled frames.`}
+                  : `${plural(detail.cow_count, 'cow')} tracked, ${plural(detail.detection_count, 'detection')}.`}
             </p>
             {counts.length > 0 && (
               <ul className="mt-3 flex flex-wrap gap-x-6 gap-y-2">
@@ -246,7 +246,7 @@ function ResultPanel({
             )}
             {detail.type === 'video' && detail.detection_count > 0 && (
               <Link to={`${path('activity')}?analysis=${detail.id}`} className="mt-3 inline-block link text-sm">
-                See all detections in Activity logs
+                All detections
               </Link>
             )}
           </div>
@@ -285,9 +285,9 @@ function ResultPanel({
       )}
       {detail.type !== 'image' && detail.detection_count > VIDEO_ROWS && (
         <p className="px-6 py-3 text-sm text-muted">
-          First {VIDEO_ROWS} of {detail.detection_count} detections.{' '}
+          First {VIDEO_ROWS} of {detail.detection_count}.{' '}
           <Link to={`${path('activity')}?analysis=${detail.id}`} className="link">
-            See all in Activity logs
+            See all
           </Link>
         </p>
       )}
@@ -306,10 +306,11 @@ function CowTable({ detail, at }: { detail: AnalysisDetail; at: (iso: string) =>
     <div className="border-t border-line">
       <div className="px-6 py-4">
         <h4 className="font-semibold">Cows</h4>
-        <p className="mt-1 text-sm text-muted">
-          Each cow keeps its number while it stays in view. A cow that leaves and comes back gets a new number.
-          {detail.cow_count > detail.cows.length && ` Showing the ${detail.cows.length} most-seen of ${detail.cow_count}.`}
-        </p>
+        {detail.cow_count > detail.cows.length && (
+          <p className="mt-1 text-sm text-muted">
+            Top {detail.cows.length} of {detail.cow_count}
+          </p>
+        )}
       </div>
       <Table label="Tracked cows">
         <thead>

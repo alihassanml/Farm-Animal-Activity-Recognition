@@ -25,7 +25,6 @@ export default function Cameras() {
     <div>
       <PageHeader
         title="Cameras"
-        description="Click a camera to watch it live with every cow labelled. A recorded video can stand in for a camera: it plays in a loop as if it were live."
         actions={
           isAdmin && (
             <Button icon={<Plus className="size-4" aria-hidden />} onClick={() => setAdding(true)}>
@@ -47,7 +46,7 @@ export default function Cameras() {
           <EmptyState
             icon={Video}
             title="No cameras yet"
-            description={isAdmin ? 'Add a webcam, a CCTV stream, or a recorded video to start monitoring.' : 'Ask a workspace admin to add a camera.'}
+            description={isAdmin ? undefined : 'Ask an admin to add one.'}
             action={isAdmin && <Button onClick={() => setAdding(true)}>Add camera</Button>}
           />
         </Card>
@@ -137,9 +136,9 @@ function CameraPreview({ camera: c }: { camera: Camera }) {
 
   let placeholder: { icon: typeof Video; text: string; spin?: boolean; danger?: boolean }
   if (c.status === 'error') placeholder = { icon: AlertTriangle, text: c.last_error ?? 'The camera can’t be read.', danger: true }
-  else if (c.status === 'connecting') placeholder = { icon: Loader2, text: 'Connecting to the camera', spin: true }
-  else if (running) placeholder = { icon: Loader2, text: 'Starting the live view', spin: true }
-  else placeholder = { icon: VideoOff, text: 'Monitoring is off' }
+  else if (c.status === 'connecting') placeholder = { icon: Loader2, text: 'Connecting', spin: true }
+  else if (running) placeholder = { icon: Loader2, text: 'Starting', spin: true }
+  else placeholder = { icon: VideoOff, text: 'Off' }
   const Icon = placeholder.icon
   const iconTone = placeholder.danger ? 'text-critical' : 'text-faint'
 
@@ -227,9 +226,9 @@ export function CameraForm({ camera, onClose, onSaved }: { camera: Camera | null
             setSource(camera && camera.kind === next && !camera.uploaded ? camera.source : '')
           }}
         >
-          <option value="webcam">Webcam (connected to the server)</option>
-          <option value="stream">Network stream (CCTV / IP camera)</option>
-          <option value="video">Recorded video (plays in a loop like a live camera)</option>
+          <option value="webcam">Webcam</option>
+          <option value="stream">Network stream (CCTV / IP)</option>
+          <option value="video">Recorded video (loops)</option>
         </Select>
 
         {kind === 'webcam' && (
@@ -240,7 +239,7 @@ export function CameraForm({ camera, onClose, onSaved }: { camera: Camera | null
             value={source}
             onChange={(e) => setSource(e.target.value)}
             placeholder="0"
-            hint="0 is the first webcam on the server computer, 1 the second, and so on."
+            hint="0 = first webcam on the server"
           />
         )}
 
@@ -251,7 +250,7 @@ export function CameraForm({ camera, onClose, onSaved }: { camera: Camera | null
             value={source}
             onChange={(e) => setSource(e.target.value)}
             placeholder="rtsp://user:password@192.168.1.20/stream1"
-            hint="RTSP, RTMP or HTTP(S) stream address from the camera or recorder settings."
+            hint="RTSP, RTMP or HTTP(S)"
           />
         )}
 
@@ -262,8 +261,8 @@ export function CameraForm({ camera, onClose, onSaved }: { camera: Camera | null
               <div className="flex flex-wrap gap-x-6 gap-y-2">
                 {(
                   [
-                    ['link', 'A link to a video file'],
-                    ['file', 'A file from this computer'],
+                    ['link', 'Link'],
+                    ['file', 'Upload'],
                   ] as const
                 ).map(([value, label]) => (
                   <label key={value} className="flex cursor-pointer items-center gap-2 text-sm text-ink">
@@ -288,7 +287,7 @@ export function CameraForm({ camera, onClose, onSaved }: { camera: Camera | null
                 value={source}
                 onChange={(e) => setSource(e.target.value)}
                 placeholder="https://example.com/barn.mp4"
-                hint="A direct link to a video file such as MP4 or WebM. YouTube and other video pages don’t work; upload the file instead."
+                hint="Direct MP4 or WebM link (not YouTube)"
               />
             ) : (
               <FilePicker file={file} onChange={setFile} current={camera?.uploaded ? camera.source : null} />
@@ -319,10 +318,10 @@ function FilePicker({ file, onChange, current }: { file: File | null; onChange: 
       />
       <p id={`${id}-hint`} className="text-xs text-muted">
         {file
-          ? `${(file.size / 1024 / 1024).toFixed(1)} MB. The file is uploaded to the server when you save.`
+          ? `${(file.size / 1024 / 1024).toFixed(1)} MB`
           : current
-            ? `Current video: ${current}. Choose a file only to replace it.`
-            : 'MP4, AVI, MOV, MKV or WebM.'}
+            ? `Current: ${current}`
+            : 'MP4, AVI, MOV, MKV or WebM'}
       </p>
     </div>
   )
@@ -372,7 +371,7 @@ export function ConfirmDelete({ camera, onClose, onDeleted }: { camera: Camera |
         </div>
       )}
       <p>
-        Delete <strong>{camera?.name}</strong>? Monitoring stops and its alerts are removed. Detections already logged are kept.
+        Delete <strong>{camera?.name}</strong>? Logged detections are kept.
       </p>
     </Modal>
   )
