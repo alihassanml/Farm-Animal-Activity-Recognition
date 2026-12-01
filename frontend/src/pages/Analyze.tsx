@@ -1,5 +1,5 @@
 import { FileImage, FileVideo, Upload } from 'lucide-react'
-import { useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { errorMessage } from '../api/client'
 import { analysisApi } from '../api/endpoints'
@@ -17,6 +17,7 @@ import { useWorkspace } from '../context/workspace'
 import { useAsync, useInterval } from '../hooks/useAsync'
 import { BEHAVIOUR_LABEL, BEHAVIOURS } from '../lib/behaviour'
 import { formatDateTime, formatOffset, formatPercent } from '../lib/format'
+import { playDetectionSound } from '../lib/sound'
 
 type Mode = 'image' | 'video'
 
@@ -44,14 +45,33 @@ export default function Analyze() {
   useInterval(detail.reload, running ? 2000 : null)
   useInterval(recent.reload, anyRunning || running ? 4000 : null)
 
+  // Sound when a video this page watched being processed finishes with cows found
+  // (opening an old, already finished analysis stays silent).
+  const watched = useRef<{ id: number; status: string } | null>(null)
+  useEffect(() => {
+    const d = detail.data
+    if (!d) return
+    const prev = watched.current
+    const wasRunning = prev?.id === d.id && (prev.status === 'queued' || prev.status === 'processing')
+    if (wasRunning && d.status === 'done' && d.detection_count > 0) playDetectionSound()
+    watched.current = { id: d.id, status: d.status }
+  }, [detail.data])
+
   async function submit(e: FormEvent) {
     e.preventDefault()
     if (!file) return
     setUploading(true)
     setUploadError(null)
     try {
-      const a = mode === 'image' ? await analysisApi.image(workspace.id, file) : await analysisApi.video(workspace.id, file)
-      setSelected(a.id)
+      if (mode === 'image') {
+        const a = await analysisApi.image(workspace.id, file) // images are analysed right away
+        if (a.status === 'done' && a.detection_count > 0) playDetectionSound()
+        setSelected(a.id)
+      } else {
+        const a = await analysisApi.video(workspace.id, file) // videos finish later (see the effect above)
+        watched.current = { id: a.id, status: a.status }
+        setSelected(a.id)
+      }
       setFile(null)
       recent.reload()
     } catch (err) {

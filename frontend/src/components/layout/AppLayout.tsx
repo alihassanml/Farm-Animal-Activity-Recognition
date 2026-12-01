@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link, Outlet, useParams } from 'react-router-dom'
 import { useAuth } from '../../context/auth'
 import { WorkspaceContext, type WorkspaceValue } from '../../context/workspace'
+import { useAlertSound } from '../../hooks/useAlertSound'
 import { setLastWorkspace } from '../../lib/storage'
 import NotFound from '../../pages/NotFound'
 import { Logo } from './Logo'
@@ -36,6 +37,7 @@ export function AppLayout() {
 
   return (
     <WorkspaceContext.Provider value={value}>
+      <AlertSound workspaceId={value.workspace.id} />
       <div className="min-h-dvh bg-white">
         {/* Desktop sidebar */}
         <aside className="fixed inset-y-0 left-0 z-20 hidden w-60 border-r border-line bg-white lg:block">
@@ -84,4 +86,10 @@ export function AppLayout() {
       </div>
     </WorkspaceContext.Provider>
   )
+}
+
+/** Plays the detection sound when a new alert is raised in the open workspace (renders nothing). */
+function AlertSound({ workspaceId }: { workspaceId: number }) {
+  useAlertSound(workspaceId)
+  return null
 }

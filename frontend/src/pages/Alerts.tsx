@@ -1,5 +1,5 @@
 import { Bell, Plus, Trash2 } from 'lucide-react'
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { errorMessage } from '../api/client'
 import { alertApi } from '../api/endpoints'
 import type { Alert, AlertRule, RuleType } from '../api/types'
@@ -22,6 +22,7 @@ import {
   type WindowUnit,
 } from '../lib/behaviour'
 import { formatDateTime, formatRelative } from '../lib/format'
+import { NEW_ALERT_EVENT } from '../lib/sound'
 
 export default function Alerts() {
   return (
@@ -40,6 +41,10 @@ function AlertList() {
   const [tab, setTab] = useState<'open' | 'acknowledged'>('open')
   const { data, error, loading, reload, mutate } = useAsync(() => alertApi.list(workspace.id), [workspace.id])
   useInterval(reload, 30_000)
+  useEffect(() => {
+    window.addEventListener(NEW_ALERT_EVENT, reload) // a new alert was raised: show it now
+    return () => window.removeEventListener(NEW_ALERT_EVENT, reload)
+  }, [reload])
   const [busyId, setBusyId] = useState<number | null>(null)
   const [ackError, setAckError] = useState<string | null>(null)
 

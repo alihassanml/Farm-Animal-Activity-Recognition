@@ -116,7 +116,8 @@ export const dashboardApi = {
 }
 
 export const alertApi = {
-  list: (ws: number, status?: 'open' | 'acknowledged') => api<Alert[]>(`/workspaces/${ws}/alerts${query({ status })}`),
+  list: (ws: number, status?: 'open' | 'acknowledged', limit?: number) =>
+    api<Alert[]>(`/workspaces/${ws}/alerts${query({ status, limit })}`),
   acknowledge: (id: number) => api<Alert>(`/alerts/${id}/acknowledge`, { method: 'POST' }),
   rules: (ws: number) => api<AlertRule[]>(`/workspaces/${ws}/alert-rules`),
   createRule: (
