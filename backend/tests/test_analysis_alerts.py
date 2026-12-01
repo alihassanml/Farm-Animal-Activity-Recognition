@@ -210,3 +210,70 @@ def test_old_rumination_rows_do_not_count_as_eating(make_user):
     with SessionLocal() as db:
         created = alert_engine.evaluate_camera(db, db.get(Camera, cam_id), utcnow() - timedelta(hours=13))
         assert [a.message.split(" on ")[0] for a in created] == ["No foraging seen"]
+
+
+def test_alert_window_in_seconds(make_user):
+    """Admins can set any window down to 1 second; old minute-based rules still read correctly."""
+    from app.models import AlertRule
+
+    u = make_user()
+    ws = u.create_workspace()
+    rules = u.get(f"/api/workspaces/{ws}/alert-rules").json()
+    assert sorted(r["window_seconds"] for r in rules) == [3600, 6 * 3600]  # defaults: 1 h, 6 h
+
+    assert u.patch(f"/api/alert-rules/{rules[0]['id']}", json={"window_seconds": 0}).status_code == 422
+    r = u.patch(f"/api/alert-rules/{rules[0]['id']}", json={"window_seconds": 1})
+    assert r.status_code == 200 and r.json()["window_seconds"] == 1
+    r = u.post(f"/api/workspaces/{ws}/alert-rules", json={"rule_type": "no_foraging", "window_seconds": 45})
+    assert r.status_code == 201 and r.json()["window_seconds"] == 45
+
+    with SessionLocal() as db:
+        old = AlertRule(workspace_id=ws, rule_type="lying_ratio", window_minutes=90)  # saved before seconds
+        db.add(old)
+        db.commit()
+        assert old.window_seconds == 5400
+        old.window_seconds = 61
+        assert old.window_minutes == 2  # legacy column rounded up
+    assert alert_engine.fmt_window(1) == "1 second"
+    assert alert_engine.fmt_window(90) == "1 minute 30 seconds"
+    assert alert_engine.fmt_window(7200) == "2 hours"
+
+
+def test_one_second_rule_fires(make_user):
+    """A 1-second window holds one sample per cow, so the noise guards shrink to fit it."""
+    from app.models import AlertRule
+
+    u = make_user()
+    ws = u.create_workspace()
+    with SessionLocal() as db:
+        db.query(AlertRule).filter(AlertRule.workspace_id == ws).delete()
+        db.add(AlertRule(workspace_id=ws, rule_type="lying_ratio", threshold=70, window_seconds=1))
+        db.commit()
+    cam_id = _seed(ws, [("lying", None)], minutes_ago=0)  # one lying cow, stored just now
+    with SessionLocal() as db:
+        created = alert_engine.evaluate_camera(db, db.get(Camera, cam_id), utcnow() - timedelta(minutes=1))
+        assert len(created) == 1 and created[0].message.endswith("over the last 1 second (limit 70%).")
+
+
+def test_rules_checked_once_per_window(make_user):
+    """With last_checked, a rule is rechecked after min(window, ALERT_CHECK_SECONDS), not on every sample."""
+    from app.models import AlertRule
+
+    u = make_user()
+    ws = u.create_workspace()
+    with SessionLocal() as db:
+        db.query(AlertRule).filter(AlertRule.workspace_id == ws).delete()
+        db.add(AlertRule(workspace_id=ws, rule_type="lying_ratio", threshold=70, window_seconds=5))
+        db.commit()
+    cam_id = _seed(ws, [("lying", None)] * 5, minutes_ago=0)
+    checked: dict = {}
+    since = utcnow() - timedelta(minutes=1)
+    t0 = utcnow()
+    with SessionLocal() as db:
+        cam = db.get(Camera, cam_id)
+        alert_engine.evaluate_camera(db, cam, since, now=t0, last_checked=checked)
+        (rule_id, first), = checked.items()
+        alert_engine.evaluate_camera(db, cam, since, now=t0 + timedelta(seconds=2), last_checked=checked)
+        assert checked[rule_id] == first  # not due yet
+        alert_engine.evaluate_camera(db, cam, since, now=t0 + timedelta(seconds=5), last_checked=checked)
+        assert checked[rule_id] == t0 + timedelta(seconds=5)

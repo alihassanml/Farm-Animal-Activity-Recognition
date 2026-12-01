@@ -317,16 +317,19 @@ class AnimalOut(ORM):
 
 
 # ---------- Alerts ----------
+MAX_RULE_WINDOW_SECONDS = 7 * 24 * 3600  # 1 second .. 7 days
+
+
 class AlertRuleIn(BaseModel):
     rule_type: Literal["lying_ratio", "no_foraging"]
     threshold: float | None = Field(default=None, ge=1, le=100)
-    window_minutes: int = Field(ge=5, le=7 * 24 * 60)
+    window_seconds: int = Field(ge=1, le=MAX_RULE_WINDOW_SECONDS)
     is_enabled: bool = True
 
 
 class AlertRuleUpdate(BaseModel):
     threshold: float | None = Field(default=None, ge=1, le=100)
-    window_minutes: int | None = Field(default=None, ge=5, le=7 * 24 * 60)
+    window_seconds: int | None = Field(default=None, ge=1, le=MAX_RULE_WINDOW_SECONDS)
     is_enabled: bool | None = None
 
 
@@ -334,7 +337,7 @@ class AlertRuleOut(ORM):
     id: int
     rule_type: str
     threshold: float | None
-    window_minutes: int
+    window_seconds: int
     is_enabled: bool
 
 

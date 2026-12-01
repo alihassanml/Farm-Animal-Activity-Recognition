@@ -13,7 +13,14 @@ import { Table, Td, Th } from '../components/ui/Table'
 import { Tabs } from '../components/ui/Tabs'
 import { useWorkspace } from '../context/workspace'
 import { useAsync, useInterval } from '../hooks/useAsync'
-import { describeRule, RULE_LABEL } from '../lib/behaviour'
+import {
+  describeRule,
+  MAX_WINDOW_SECONDS,
+  RULE_LABEL,
+  splitWindow,
+  WINDOW_UNIT_SECONDS,
+  type WindowUnit,
+} from '../lib/behaviour'
 import { formatDateTime, formatRelative } from '../lib/format'
 
 export default function Alerts() {
@@ -191,7 +198,7 @@ function RuleSettings() {
             {data.map((r) => (
               <tr key={r.id}>
                 <Td className="font-medium whitespace-nowrap">{RULE_LABEL[r.rule_type]}</Td>
-                <Td className="min-w-56 text-secondary">{describeRule(r.rule_type, r.threshold, r.window_minutes)}</Td>
+                <Td className="min-w-56 text-secondary">{describeRule(r.rule_type, r.threshold, r.window_seconds)}</Td>
                 <Td>
                   {isAdmin ? (
                     <Toggle label={`Enable ${RULE_LABEL[r.rule_type]}`} checked={r.is_enabled} onChange={(v) => update(r, { is_enabled: v })} />
@@ -238,22 +245,26 @@ function RuleForm({ rule, onClose, onSaved }: { rule: AlertRule | null; onClose:
   const { workspace } = useWorkspace()
   const [type, setType] = useState<RuleType>(rule?.rule_type ?? 'lying_ratio')
   const [threshold, setThreshold] = useState(String(rule?.threshold ?? 70))
-  const [windowMin, setWindowMin] = useState(String(rule?.window_minutes ?? 60))
+  const initialWindow = splitWindow(rule?.window_seconds ?? 3600)
+  const [windowValue, setWindowValue] = useState(String(initialWindow.value))
+  const [windowUnit, setWindowUnit] = useState<WindowUnit>(initialWindow.unit)
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
 
   async function submit(e: FormEvent) {
     e.preventDefault()
-    const w = Number(windowMin)
+    const v = Number(windowValue)
+    const w = v * WINDOW_UNIT_SECONDS[windowUnit]
     const t = Number(threshold)
-    if (!Number.isInteger(w) || w < 5) return setError('The time window must be at least 5 minutes.')
+    if (!Number.isInteger(v) || v < 1) return setError('The time window must be a whole number, at least 1.')
+    if (w > MAX_WINDOW_SECONDS) return setError('The time window can be at most 7 days.')
     if (type === 'lying_ratio' && (!(t >= 1) || t > 100)) return setError('The lying limit must be between 1 and 100%.')
     setBusy(true)
     setError(null)
     try {
       const thr = type === 'lying_ratio' ? t : null
-      if (rule) await alertApi.updateRule(rule.id, { window_minutes: w, ...(thr !== null ? { threshold: thr } : {}) })
-      else await alertApi.createRule(workspace.id, { rule_type: type, threshold: thr, window_minutes: w, is_enabled: true })
+      if (rule) await alertApi.updateRule(rule.id, { window_seconds: w, ...(thr !== null ? { threshold: thr } : {}) })
+      else await alertApi.createRule(workspace.id, { rule_type: type, threshold: thr, window_seconds: w, is_enabled: true })
       onSaved()
     } catch (err) {
       setError(errorMessage(err))
@@ -297,14 +308,22 @@ function RuleForm({ rule, onClose, onSaved }: { rule: AlertRule | null; onClose:
             hint="Share of detections lying"
           />
         )}
-        <Input
-          label="Time window (minutes)"
-          type="number"
-          min={5}
-          step={5}
-          value={windowMin}
-          onChange={(e) => setWindowMin(e.target.value)}
-        />
+        <div className="grid grid-cols-[1fr_8rem] items-start gap-3">
+          <Input
+            label="Time window"
+            type="number"
+            min={1}
+            step={1}
+            value={windowValue}
+            onChange={(e) => setWindowValue(e.target.value)}
+            hint="Any length from 1 second to 7 days. Short windows react faster but can raise more false alarms."
+          />
+          <Select label="Unit" value={windowUnit} onChange={(e) => setWindowUnit(e.target.value as WindowUnit)}>
+            <option value="seconds">Seconds</option>
+            <option value="minutes">Minutes</option>
+            <option value="hours">Hours</option>
+          </Select>
+        </div>
       </form>
     </Modal>
   )

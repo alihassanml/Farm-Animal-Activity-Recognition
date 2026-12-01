@@ -265,7 +265,8 @@ class CameraWorker(threading.Thread):
             reader.start()
             tracker = new_tracker()
             seq = 0
-            last_detect = last_store = last_alert = 0.0
+            last_detect = last_store = 0.0
+            rule_checked: dict[int, datetime] = {}  # alert rule id -> last check (see evaluate_camera)
             sample_no = 0
             try:
                 while not self._end.is_set():
@@ -293,10 +294,10 @@ class CameraWorker(threading.Thread):
                                 self._detections += len(dets)
                                 self._behaviour_counts.update(d.behaviour for d in dets)
                                 self._track_hits.update(d.track_id for d in dets if d.track_id is not None)
-                        if now - last_alert >= s.alert_check_seconds:
-                            last_alert = now
+                            # right after storing, so even a 1-second window holds the newest sample;
+                            # each rule is only recounted once per min(window, ALERT_CHECK_SECONDS)
                             db.refresh(camera)
-                            alert_engine.evaluate_camera(db, camera, monitoring_since)
+                            alert_engine.evaluate_camera(db, camera, monitoring_since, last_checked=rule_checked)
                         self._processing_error = None
                     except Exception as e:  # e.g. database busy: keep monitoring instead of dying
                         log.exception("Camera %s: error while analysing", self.camera_id)

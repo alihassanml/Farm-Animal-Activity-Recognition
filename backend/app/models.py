@@ -196,9 +196,24 @@ class AlertRule(Base):
     workspace_id: Mapped[int] = mapped_column(ForeignKey("workspaces.id", ondelete="CASCADE"), index=True)
     rule_type: Mapped[str] = mapped_column(String(30))
     threshold: Mapped[float | None] = mapped_column(Float)  # percent, used by lying_ratio
+    # The window is stored in seconds (any value, down to 1 s). window_minutes is the older column,
+    # kept because existing databases have it as NOT NULL; rules saved before window_seconds
+    # existed only have window_minutes.
     window_minutes: Mapped[int] = mapped_column(Integer)
+    _window_seconds: Mapped[int | None] = mapped_column("window_seconds", Integer)
     is_enabled: Mapped[bool] = mapped_column(Boolean, default=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+
+    @property
+    def window_seconds(self) -> int:
+        if self._window_seconds is not None:
+            return self._window_seconds
+        return (self.window_minutes or 0) * 60
+
+    @window_seconds.setter
+    def window_seconds(self, seconds: int) -> None:
+        self._window_seconds = seconds
+        self.window_minutes = max(1, -(-seconds // 60))  # rounded up, for the legacy column
 
 
 class Alert(Base):

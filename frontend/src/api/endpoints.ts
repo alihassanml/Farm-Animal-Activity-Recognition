@@ -121,9 +121,9 @@ export const alertApi = {
   rules: (ws: number) => api<AlertRule[]>(`/workspaces/${ws}/alert-rules`),
   createRule: (
     ws: number,
-    body: { rule_type: RuleType; threshold: number | null; window_minutes: number; is_enabled: boolean },
+    body: { rule_type: RuleType; threshold: number | null; window_seconds: number; is_enabled: boolean },
   ) => api<AlertRule>(`/workspaces/${ws}/alert-rules`, { method: 'POST', body }),
-  updateRule: (id: number, body: Partial<Pick<AlertRule, 'threshold' | 'window_minutes' | 'is_enabled'>>) =>
+  updateRule: (id: number, body: Partial<Pick<AlertRule, 'threshold' | 'window_seconds' | 'is_enabled'>>) =>
     api<AlertRule>(`/alert-rules/${id}`, { method: 'PATCH', body }),
   deleteRule: (id: number) => api<void>(`/alert-rules/${id}`, { method: 'DELETE' }),
 }

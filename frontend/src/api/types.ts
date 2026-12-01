@@ -181,7 +181,7 @@ export interface AlertRule {
   id: number
   rule_type: RuleType
   threshold: number | null
-  window_minutes: number
+  window_seconds: number
   is_enabled: boolean
 }
 

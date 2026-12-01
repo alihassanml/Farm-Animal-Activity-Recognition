@@ -46,16 +46,39 @@ export const RULE_LABEL: Record<RuleType, string> = {
   no_foraging: 'No foraging',
 }
 
-export function describeRule(type: RuleType, threshold: number | null, windowMinutes: number): string {
-  const window = formatWindow(windowMinutes)
+export function describeRule(type: RuleType, threshold: number | null, windowSeconds: number): string {
+  const window = formatWindow(windowSeconds)
   if (type === 'lying_ratio') return `Lying above ${threshold ?? 70}% over ${window}`
   return `No foraging seen for ${window}`
 }
 
-export function formatWindow(minutes: number): string {
-  if (minutes % 60 === 0) {
-    const h = minutes / 60
-    return h === 1 ? '1 hour' : `${h} hours`
-  }
-  return `${minutes} minutes`
+/** 3600 -> "1 hour", 90 -> "1 minute 30 seconds", 1 -> "1 second" (same wording as the backend). */
+export function formatWindow(seconds: number): string {
+  const h = Math.floor(seconds / 3600)
+  const m = Math.floor((seconds % 3600) / 60)
+  const s = seconds % 60
+  const parts = (
+    [
+      [h, 'hour'],
+      [m, 'minute'],
+      [s, 'second'],
+    ] as const
+  )
+    .filter(([n]) => n > 0)
+    .map(([n, unit]) => `${n} ${unit}${n === 1 ? '' : 's'}`)
+  return parts.join(' ') || '0 seconds'
+}
+
+export type WindowUnit = 'seconds' | 'minutes' | 'hours'
+
+export const WINDOW_UNIT_SECONDS: Record<WindowUnit, number> = { seconds: 1, minutes: 60, hours: 3600 }
+
+/** Longest rule window the backend accepts (7 days). */
+export const MAX_WINDOW_SECONDS = 7 * 24 * 3600
+
+/** Largest unit that shows a window as a whole number: 7200 -> 2 hours, 90 -> 90 seconds. */
+export function splitWindow(seconds: number): { value: number; unit: WindowUnit } {
+  if (seconds % 3600 === 0) return { value: seconds / 3600, unit: 'hours' }
+  if (seconds % 60 === 0) return { value: seconds / 60, unit: 'minutes' }
+  return { value: seconds, unit: 'seconds' }
 }

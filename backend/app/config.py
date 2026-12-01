@@ -36,7 +36,9 @@ class Settings(BaseSettings):
     max_upload_mb: int = Field(default=200, ge=1)
     video_sample_fps: float = Field(default=1.0, gt=0, le=60)
     camera_sample_seconds: float = Field(default=1.0, gt=0, le=3600)
-    alert_check_seconds: int = Field(default=60, ge=5)
+    # Longest gap between alert checks; a rule with a shorter window is checked once per window
+    # (at most once per stored sample, i.e. every CAMERA_SAMPLE_SECONDS).
+    alert_check_seconds: int = Field(default=60, ge=1)
 
     # Live view: video sent to the browser, and how often the model refreshes the boxes while
     # someone watches (capped by what the CPU/GPU can do; otherwise once per CAMERA_SAMPLE_SECONDS)

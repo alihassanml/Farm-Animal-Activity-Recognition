@@ -29,7 +29,7 @@ Image / Video / Camera  →  YOLO11 detection  →  Cow tracking (IDs)  →  Beh
 | Live view | Smooth video (up to 30 fps) with numbered boxes, cows in view, session totals | §4, §8 |
 | Dashboard | Today's herd numbers, behaviour split, herd signals, 24-hour chart, recent alerts, camera status | §4 |
 | Activity logs | Every detection, filterable, with cow IDs and CSV export | §4 |
-| Alerts | Herd-level rules (lying ratio, no foraging) checked every minute with noise guards | §3 |
+| Alerts | Herd-level rules (lying ratio, no foraging) over any time window from 1 second to 7 days, with noise guards | §3 |
 | Workspaces | Teams with admin / member roles, invite links, setup checklist | §3, §4 |
 | Animals | Manual cow register | §3 |
 | Reliability | Health endpoint, setup doctor, logs with request IDs, auto-retry and reconnect | §8 |
@@ -134,14 +134,16 @@ In single mode the model picks one label per cow (state wins), so a standing cow
 
 **Alerts (rule-based, per camera)**
 - Admin sets rules per workspace, for example:
-  - Lying ratio above X% for more than Y minutes.
+  - Lying ratio above X% over the last Y seconds / minutes / hours.
   - No foraging detected for more than Z hours.
+- The time window can be anything from 1 second to 7 days (set as a number plus a unit).
 - Alerts show on the dashboard and alerts page; members can acknowledge them.
 - Note: rules are herd-level (per camera). Cow IDs are used for per-cow summaries, not yet for alerts.
-- Rules are checked every 60 s per running camera, with guards against noise:
+- Each rule is checked once per window, but at least every `ALERT_CHECK_SECONDS` (60 s), right after a sample is stored, so a 1-second rule is checked every second. Guards against noise:
   - a rule only runs once the camera has been monitored for the whole window;
   - the window needs at least 30 cow detections (cows actually in view);
   - "no foraging" counts the behaviour as seen only after 3 detections with confidence ≥ 0.5;
+  - a window shorter than 30 samples (one per cow every `CAMERA_SAMPLE_SECONDS`) can't hold 30 detections, so both minimums shrink to the number of samples it holds (at least 1);
   - no new alert while one is open for the same rule + camera, or one was raised within the window.
 - New workspaces get two default rules: lying ≥ 70 % over 1 h, no foraging for 6 h.
 
@@ -222,7 +224,7 @@ detections         id, workspace_id, analysis_id, camera_id (nullable), frame_in
                    state, behaviour, confidence, x1, y1, x2, y2 (normalised 0-1), created_at
                    INDEX(workspace_id, frame_time), INDEX(camera_id, frame_time), INDEX(analysis_id, frame_index)
 alert_rules        id, workspace_id, rule_type (lying_ratio|no_foraging), threshold (%),
-                   window_minutes, is_enabled, created_at
+                   window_seconds (1 s .. 7 days; old rules: window_minutes), is_enabled, created_at
 alerts             id, workspace_id, camera_id, rule_id, message, severity (warning|danger),
                    status (open|acknowledged), acknowledged_by, acknowledged_at, created_at
 ```
@@ -306,7 +308,7 @@ camera / stream / video --> reader thread (full frame rate) --> newest frame onl
                                  | up to STREAM_FPS                  newest frame, up to LIVE_DETECT_FPS
                                  v                                   while watched (else 1/s);
                           WebSocket --> browser canvas               1 row per cow per second to the
-                                                                     database; alert rules every minute
+                                                                     database; alert rules once per window (≤ 60 s)
 ```
 
 The reader never waits for the model, so the video is smooth on any machine; a slow model only refreshes the boxes less often. Frames are encoded only while someone watches.
